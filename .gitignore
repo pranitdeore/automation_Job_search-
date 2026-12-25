@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+data/*.db*
+reports/*.xlsx
+reports/*.md
+ui/node_modules/

@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import mimetypes
+import os
+import smtplib
+from email.message import EmailMessage
+from pathlib import Path
+from typing import Any
+
+from dotenv import load_dotenv
+
+from db import BASE_DIR, load_config
+
+load_dotenv(BASE_DIR / ".env")
+
+
+def send_via_smtp(excel_path: str, body_md_path: str, subject: str, recipients: list[str] | None = None) -> dict[str, Any]:
+    cfg = load_config()
+    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    port = int(os.getenv("SMTP_PORT", "465").strip())
+    user = os.getenv("SMTP_USER", "").strip()
+    password = os.getenv("SMTP_APP_PASSWORD", "").replace(" ", "").strip()
+    to_list = recipients or cfg.get("email", {}).get("recipients", [])
+
+    if not user or not password:
+        return {
+            "sent": False,
+            "reason": "SMTP_USER or SMTP_APP_PASSWORD missing in .env; use Gmail Drafts via the gmail plugin instead.",
+        }
+    if not to_list:
+        return {"sent": False, "reason": "No recipient email addresses configured."}
+
+    msg = EmailMessage()
+    msg["From"] = user
+    msg["To"] = ", ".join(to_list)
+    msg["Subject"] = subject
+
+    body_text = Path(body_md_path).read_text(encoding="utf-8")
+    msg.set_content(body_text)
+
+    attachment = Path(excel_path)
+    mime_type, _ = mimetypes.guess_type(attachment.name)
+    maintype, subtype = (mime_type or "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").split("/", 1)
+    msg.add_attachment(
+        attachment.read_bytes(),
+        maintype=maintype,
+        subtype=subtype,
+        filename=attachment.name,
+    )
+
+    with smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20) as smtp:
+        if port != 465:
+            smtp.ehlo()
+            smtp.starttls()
+            smtp.ehlo()
+        smtp.login(user, password)
+        smtp.send_message(msg)
+
+    return {"sent": True, "recipients": to_list, "attachment": str(attachment)}

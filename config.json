@@ -1,0 +1,117 @@
+{
+  "candidate": {
+    "name": "Pranit Sandeep Deore",
+    "home_city": "Nashik",
+    "state": "Maharashtra",
+    "degree": "B.E. in AI and Data Science Engineering",
+    "college": "SNJB Late Sau. College of Engineering, Nashik",
+    "batch": "2023-2027",
+    "graduation_year": 2027,
+    "cgpa": 8.45,
+    "resume_email": "pranitdeore09@gmail.com",
+    "phone": "+91-7821832426",
+    "experience": "Python & ML Intern at R3 Systems India Pvt. Ltd., Nashik (Jan-Feb 2026)",
+    "certifications": [
+      "Salesforce Certified Agentforce Specialist",
+      "Software Intern - Python & Machine Learning (R3 Systems)",
+      "Data Analytics Job Simulation (Deloitte)"
+    ]
+  },
+  "email": {
+    "recipients": [
+      "pranitdeore1234@gmail.com",
+      "tanvinikam707@gmail.com"
+    ],
+    "sender_mode": "smtp_auto",
+    "subject_prefix": "[MH Fresher Jobs]"
+  },
+  "schedule": {
+    "timezone": "Asia/Kolkata",
+    "times_ist": ["09:00", "18:00"],
+    "cron": "CRON_TZ=Asia/Kolkata 0 9,18 * * *"
+  },
+  "filters": {
+    "opening_types": ["Internship", "Job", "Trainee"],
+    "include_unpaid": true,
+    "freshness_hours": 24,
+    "scope": "All India",
+    "work_modes": ["On-site", "Hybrid", "Remote"],
+    "locations": {
+      "tier_a": ["Nashik", "Pune", "Mumbai", "Thane", "Navi Mumbai"],
+      "tier_b": ["Bengaluru", "Bangalore", "Hyderabad", "Chennai", "Gurugram", "Gurgaon", "Noida", "Delhi", "NCR", "Remote"],
+      "tier_c": ["India", "Maharashtra", "Nagpur", "Ahmedabad", "Kolkata", "Jaipur", "Kochi", "Indore", "Chandigarh", "Coimbatore"]
+    },
+    "exclude_keywords": [
+      "bpo", "telecalling", "telecaller", "cold calling", "field sales",
+      "sales executive", "(sales)", "business development", "commission only",
+      "telesales", "senior ", "lead ", "principal ", "staff engineer", "manager",
+      "3+ years", "4+ years", "5+ years", "2+ years"
+    ]
+  },
+  "role_tiers": {
+    "Tier 1 - AI/ML & Data": [
+      "ai", "ml", "machine learning", "data science", "data scientist",
+      "data analyst", "data analytics", "python", "nlp", "genai", "gen ai",
+      "llm", "agentic", "multi-agent", "artificial intelligence", "deep learning",
+      "computer vision", "ai engineer", "business analyst"
+    ],
+    "Tier 2 - Salesforce Agentforce": [
+      "agentforce", "salesforce", "salesforce ai", "apex", "lwc"
+    ],
+    "Tier 3 - Web & Software": [
+      "react", "next.js", "nextjs", "typescript", "frontend", "front-end",
+      "full stack", "full-stack", "fullstack", "web developer", "software engineer",
+      "software developer", "sde intern", "graduate engineer trainee", "get ",
+      "chrome extension"
+    ]
+  },
+  "skill_keywords": [
+    "python", "sql", "pandas", "numpy", "scikit-learn", "sklearn", "nltk",
+    "matplotlib", "seaborn", "machine learning", "data science", "data analytics",
+    "llm", "multi-agent", "agentic", "agentforce", "salesforce",
+    "react", "vite", "next.js", "nextjs", "typescript", "tailwind",
+    "framer motion", "chrome extension", "git", "github", "vercel", "iot"
+  ],
+  "sources": [
+    "LinkedIn Jobs",
+    "LinkedIn Posts",
+    "Internshala",
+    "Unstop",
+    "Remotive",
+    "Jobicy",
+    "Freshersworld"
+  ],
+  "search_urls": [
+    "https://www.linkedin.com/jobs/search/?keywords=AI%20ML%20Intern&location=India&f_TPR=r86400&f_E=1%2C2",
+    "https://www.linkedin.com/jobs/search/?keywords=Data%20Science%20Intern&location=India&f_TPR=r86400&f_E=1%2C2",
+    "https://www.linkedin.com/jobs/search/?keywords=Salesforce%20Agentforce&location=India&f_TPR=r86400&f_E=1%2C2",
+    "https://www.linkedin.com/search/results/content/?keywords=%28%22AI%22%20OR%20%22ML%22%20OR%20%22Data%20Science%22%20OR%20%22Python%22%20OR%20%22Agentforce%22%29%20%28%22intern%22%20OR%20%22fresher%22%29%20hiring%20India&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+    "https://internshala.com/internships/data-science,machine-learning,python-django,artificial-intelligence-internship/",
+    "https://internshala.com/internships/front-end-development,web-development,full-stack-development-internship/",
+    "https://internshala.com/jobs/fresher-data-science,machine-learning,python-developer-jobs/",
+    "https://unstop.com/internships?oppstatus=open"
+  ],
+  "linkedin_hashtags": [
+    "#aiintern",
+    "#mlintern",
+    "#machinelearningintern",
+    "#datascienceintern",
+    "#datascienceinternship",
+    "#dataanalystintern",
+    "#pythonintern",
+    "#genaiintern",
+    "#agenticai",
+    "#agentforce",
+    "#salesforceintern",
+    "#reactintern",
+    "#nextjs",
+    "#fullstackintern",
+    "#hiringinterns",
+    "#freshershiring",
+    "#punejobs",
+    "#mumbaijobs",
+    "#nashikjobs",
+    "#remoteinternship"
+  ],
+  "custom_company_urls": []
+}

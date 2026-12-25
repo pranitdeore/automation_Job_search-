@@ -18,8 +18,13 @@ def send_via_smtp(excel_path: str, body_md_path: str, subject: str, recipients: 
     cfg = load_config()
     host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
     port = int(os.getenv("SMTP_PORT", "465").strip())
-    user = os.getenv("SMTP_USER", "").strip()
-    password = os.getenv("SMTP_APP_PASSWORD", "").replace(" ", "").strip()
+    user = os.getenv("SMTP_USER", "").strip().strip('"').strip("'")
+    if user.upper().startswith("SMTP_USER="):
+        user = user.split("=", 1)[1].strip()
+    password = os.getenv("SMTP_APP_PASSWORD", "").strip().strip('"').strip("'")
+    if password.upper().startswith("SMTP_APP_PASSWORD="):
+        password = password.split("=", 1)[1].strip()
+    password = password.replace(" ", "").replace("\n", "").replace("\r", "")
     to_list = recipients or cfg.get("email", {}).get("recipients", [])
 
     if not user or not password:

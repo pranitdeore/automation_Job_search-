@@ -48,12 +48,29 @@ def send_via_smtp(excel_path: str, body_md_path: str, subject: str, recipients: 
         filename=attachment.name,
     )
 
-    with smtplib.SMTP_SSL(host, port, timeout=20) if port == 465 else smtplib.SMTP(host, port, timeout=20) as smtp:
-        if port != 465:
-            smtp.ehlo()
-            smtp.starttls()
-            smtp.ehlo()
-        smtp.login(user, password)
-        smtp.send_message(msg)
+    last_err: Exception | None = None
+    for try_port in ([port] if port in (465, 587) else [port]) + ([587] if port == 465 else []):
+        try:
+            with (
+                smtplib.SMTP_SSL(host, try_port, timeout=20)
+                if try_port == 465
+                else smtplib.SMTP(host, try_port, timeout=20)
+            ) as smtp:
+                if try_port != 465:
+                    smtp.ehlo()
+                    smtp.starttls()
+                    smtp.ehlo()
+                smtp.login(user, password)
+                smtp.send_message(msg)
+            return {
+                "sent": True,
+                "recipients": to_list,
+                "attachment": str(attachment),
+                "port_used": try_port,
+            }
+        except Exception as exc:
+            last_err = exc
 
-    return {"sent": True, "recipients": to_list, "attachment": str(attachment)}
+    raise RuntimeError(
+        f"SMTP send failed for user='{user}' (pass_len={len(password)}, host={host}): {type(last_err).__name__}: {last_err}"
+    )

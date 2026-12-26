@@ -192,7 +192,7 @@ def _populate_hashtag_sheet(ws, cfg: dict[str, Any]) -> None:
             cat = "Tier 2 - Salesforce Agentforce"
         elif any(k in low for k in ("react", "next", "fullstack", "webdev", "frontend", "backend", "software", "sde", "pythondev")):
             cat = "Tier 3 - Web & Software"
-        elif any(k in low for k in ("ai", "ml", "machinelearning", "datascience", "dataanalyst", "genai", "llm", "pythonintern")):
+        elif any(k in low for k in ("aiintern", "agenticai", "genai", "ml", "machinelearning", "datascience", "dataanalyst", "llm", "pythonintern")):
             cat = "Tier 1 - AI/ML & Data"
         elif any(k in low for k in ("pune", "mumbai", "nashik", "bengaluru", "bangalore", "hyderabad", "india", "startup", "wfh", "remote")):
             cat = "Location & Startup Hubs"

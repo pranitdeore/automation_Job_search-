@@ -16,8 +16,9 @@ load_dotenv(BASE_DIR / ".env")
 
 def send_via_smtp(excel_path: str, body_md_path: str, subject: str, recipients: list[str] | None = None) -> dict[str, Any]:
     cfg = load_config()
-    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    port = int(os.getenv("SMTP_PORT", "465").strip())
+    host = (os.getenv("SMTP_HOST") or "smtp.gmail.com").strip()
+    raw_port = (os.getenv("SMTP_PORT") or "465").strip()
+    port = int(raw_port) if raw_port.isdigit() else 465
     user = os.getenv("SMTP_USER", "").strip().strip('"').strip("'")
     if user.upper().startswith("SMTP_USER="):
         user = user.split("=", 1)[1].strip()

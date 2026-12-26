@@ -2,13 +2,23 @@ name: All-India 24h Job Digest
 
 on:
   schedule:
-    # 03:30 UTC = 09:00 AM IST, 12:30 UTC = 06:00 PM IST
-    - cron: "30 3,12 * * *"
+    # Off-peak minute (:17) avoids GitHub :00/:30 cron queue delays -> lands around 09:00 AM & 06:00 PM IST
+    - cron: "17 3,12 * * *"
   workflow_dispatch:
+    inputs:
+      skip_email:
+        description: "Scrape and export Excel without sending email"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
 
 jobs:
   job-digest:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -23,13 +33,27 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
+      - name: Ensure data directory exists
+        run: mkdir -p data
+
       - name: Restore deduplication database
         uses: actions/cache@v4
         with:
-          path: data/jobs.db
+          path: data
           key: jobs-db-${{ github.run_id }}
           restore-keys: |
             jobs-db-
+
+      - name: Validate SMTP secrets
+        if: ${{ inputs.skip_email != true }}
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+        run: |
+          if [ -z "$SMTP_USER" ] || [ -z "$SMTP_APP_PASSWORD" ]; then
+            echo "::error::Missing GitHub Secrets SMTP_USER and/or SMTP_APP_PASSWORD. Add them under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
 
       - name: Run 24h All-India scrape, export Excel, and send email
         env:
@@ -37,7 +61,36 @@ jobs:
           SMTP_PORT: "465"
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
-        run: python cli.py run-digest
+          SKIP_EMAIL: ${{ inputs.skip_email }}
+          OUT_JSON: ${{ runner.temp }}/digest_output.json
+        run: |
+          set -o pipefail
+          if [ "$SKIP_EMAIL" = "true" ]; then
+            python cli.py run-digest --skip-email | tee "$OUT_JSON"
+          else
+            python cli.py run-digest | tee "$OUT_JSON"
+          fi
+
+      - name: Publish run summary
+        if: always()
+        env:
+          OUT_JSON: ${{ runner.temp }}/digest_output.json
+        run: |
+          python - <<'PY'
+          import json, os
+          path = os.environ.get("OUT_JSON", "")
+          if not path or not os.path.exists(path):
+              raise SystemExit(0)
+          with open(path, encoding="utf-8") as f:
+              data = json.load(f)
+          u = data.get("scrape", {}).get("upsert", {})
+          em = data.get("email", {})
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("### All-India 24h Job Digest\n\n")
+              out.write(f"- **Total scraped:** {data.get('scrape', {}).get('total_scraped', 0)}\n")
+              out.write(f"- **New added:** {u.get('new_added', 0)}\n")
+              out.write(f"- **Email sent:** {em.get('sent', False)} ({em.get('reason', 'OK')})\n")
+          PY
 
       - name: Upload Excel report artifact
         if: always()
@@ -47,4 +100,5 @@ jobs:
           path: |
             reports/latest_maharashtra_fresher_jobs.xlsx
             reports/latest_email_body.md
+          if-no-files-found: ignore
           retention-days: 14

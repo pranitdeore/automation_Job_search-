@@ -337,6 +337,8 @@ def upsert_jobs(items: list[dict[str, Any]], source_note: str = "") -> dict[str,
             """,
             (json.dumps(source_counts), new_added, skipped_existing, skipped_excluded, run_id),
         )
+        conn.commit()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
 
     return {
         "run_id": run_id,
@@ -438,3 +440,5 @@ def record_excel_path(run_id: int | None, excel_path: str) -> None:
                 "UPDATE runs SET excel_path = ? WHERE id = (SELECT id FROM runs ORDER BY id DESC LIMIT 1)",
                 (excel_path,),
             )
+        conn.commit()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")

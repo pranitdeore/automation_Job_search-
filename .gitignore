@@ -1,6 +1,10 @@
 .env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
+*.log
+.DS_Store
 data/*.db*
 reports/*.xlsx
 reports/*.md

@@ -170,9 +170,10 @@ def _populate_hashtag_sheet(ws, cfg: dict[str, Any]) -> None:
     ws.views.sheetView[0].showGridLines = True
     headers = [
         ("Hashtag", 26),
-        ("Category", 24),
-        ("Direct LinkedIn Posts Link (Past 24h, Latest First)", 68),
-        ("Direct Hashtag Feed Link", 48),
+        ("Category", 26),
+        ("Past 24h Hiring Posts (#tag + hiring)", 64),
+        ("Past 24h All Posts (#tag only)", 58),
+        ("Hashtag Feed Link", 44),
     ]
     for idx, (title, width) in enumerate(headers, start=1):
         cell = ws.cell(row=1, column=idx, value=title)
@@ -189,32 +190,121 @@ def _populate_hashtag_sheet(ws, cfg: dict[str, Any]) -> None:
         low = tag.lower()
         if any(k in low for k in ("agentforce", "salesforce")):
             cat = "Tier 2 - Salesforce Agentforce"
-        elif any(k in low for k in ("react", "next", "fullstack")):
+        elif any(k in low for k in ("react", "next", "fullstack", "webdev", "frontend", "backend", "software", "sde", "pythondev")):
             cat = "Tier 3 - Web & Software"
-        elif any(k in low for k in ("pune", "mumbai", "nashik", "remote", "hiring", "fresher")):
-            cat = "Broad / Location Hiring"
-        else:
+        elif any(k in low for k in ("ai", "ml", "machinelearning", "datascience", "dataanalyst", "genai", "llm", "pythonintern")):
             cat = "Tier 1 - AI/ML & Data"
+        elif any(k in low for k in ("pune", "mumbai", "nashik", "bengaluru", "bangalore", "hyderabad", "india", "startup", "wfh", "remote")):
+            cat = "Location & Startup Hubs"
+        else:
+            cat = "Basics & Batch 2027"
 
-        posts_url = (
+        posts_hiring_url = (
             "https://www.linkedin.com/search/results/content/"
             f"?keywords={quote_plus('#' + tag + ' hiring')}&datePosted=%22past-24h%22&sortBy=%22date_posted%22"
+        )
+        posts_raw_url = (
+            "https://www.linkedin.com/search/results/content/"
+            f"?keywords={quote_plus('#' + tag)}&datePosted=%22past-24h%22&sortBy=%22date_posted%22"
         )
         feed_url = f"https://www.linkedin.com/feed/hashtag/{tag}/"
 
         c1 = ws.cell(row=r_idx, column=1, value=f"#{tag}")
         c2 = ws.cell(row=r_idx, column=2, value=cat)
-        c3 = ws.cell(row=r_idx, column=3, value=posts_url)
-        c4 = ws.cell(row=r_idx, column=4, value=feed_url)
-        for c in (c1, c2, c3, c4):
+        c3 = ws.cell(row=r_idx, column=3, value=posts_hiring_url)
+        c4 = ws.cell(row=r_idx, column=4, value=posts_raw_url)
+        c5 = ws.cell(row=r_idx, column=5, value=feed_url)
+        for c in (c1, c2, c3, c4, c5):
             c.border = BORDER
             c.font = BODY_FONT
             c.alignment = Alignment(vertical="center")
-        c3.hyperlink = posts_url
+        c3.hyperlink = posts_hiring_url
         c3.font = LINK_FONT
-        c4.hyperlink = feed_url
+        c4.hyperlink = posts_raw_url
         c4.font = LINK_FONT
+        c5.hyperlink = feed_url
+        c5.font = LINK_FONT
         ws.row_dimensions[r_idx].height = 22
+
+    ws.freeze_panes = "A2"
+
+
+def _populate_tactics_sheet(ws) -> None:
+    ws.views.sheetView[0].showGridLines = True
+    headers = [
+        ("Tactic / Channel", 32),
+        ("Why It Works", 42),
+        ("1-Click Search Link", 76),
+    ]
+    for idx, (title, width) in enumerate(headers, start=1):
+        cell = ws.cell(row=1, column=idx, value=title)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = BORDER
+        ws.column_dimensions[get_column_letter(idx)].width = width
+    ws.row_dimensions[1].height = 26
+
+    tactics = [
+        (
+            "LinkedIn Posts: Direct HR Email X-Ray (Past 24h)",
+            "Finds founders/HRs sharing @gmail.com or 'send resume' directly on LinkedIn.",
+            "https://www.linkedin.com/search/results/content/?keywords=%28%22hiring%22%20OR%20%22looking%20for%22%29%20%28%22intern%22%20OR%20%22fresher%22%20OR%20%222027%22%29%20%28%22AI%22%20OR%20%22ML%22%20OR%20%22Python%22%20OR%20%22Data%22%20OR%20%22React%22%29%20%28%22gmail.com%22%20OR%20%22resume%22%29&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+        ),
+        (
+            "LinkedIn Posts: Batch 2027 Off-Campus Hiring (24h)",
+            "Targets Indian startups & recruiters hiring 2027 passouts before portals list them.",
+            "https://www.linkedin.com/search/results/content/?keywords=%28%222027%20batch%22%20OR%20%22batch%202027%22%20OR%20%222027%20graduates%22%29%20%28%22intern%22%20OR%20%22hiring%22%29&datePosted=%22past-24h%22&sortBy=%22date_posted%22",
+        ),
+        (
+            "LinkedIn Jobs: Paid Internships + Less Applicants (24h)",
+            "Filters directly for Internship job-type posted in past 24h across India.",
+            "https://www.linkedin.com/jobs/search/?keywords=AI%20OR%20ML%20OR%20Data%20OR%20Python%20OR%20React&location=India&f_TPR=r86400&f_JT=I&sortBy=DD",
+        ),
+        (
+            "LinkedIn Jobs: Salesforce / Agentforce India (24h)",
+            "Leverages your Salesforce Agentforce certification (much lower competition).",
+            "https://www.linkedin.com/jobs/search/?keywords=Salesforce%20OR%20Agentforce%20OR%20Apex%20OR%20LWC&location=India&f_TPR=r86400&f_E=1%2C2&sortBy=DD",
+        ),
+        (
+            "Google X-Ray: Greenhouse Career Boards (Last Week)",
+            "Finds hidden official company career pages missed by job aggregators.",
+            "https://www.google.com/search?q=site:boards.greenhouse.io+%22India%22+(%22intern%22+OR+%22fresher%22+OR+%222027%22)+(%22AI%22+OR+%22ML%22+OR+%22Data%22+OR+%22Software%22)&tbs=qdr:w",
+        ),
+        (
+            "Google X-Ray: Lever & Ashby Startups (Last Week)",
+            "Surfaces fast-moving startups using Lever/Ashby ATS in India & Remote.",
+            "https://www.google.com/search?q=(site:jobs.lever.co+OR+site:jobs.ashbyhq.com)+(%22India%22+OR+%22Remote%22)+%22intern%22+(%22AI%22+OR+%22Python%22+OR+%22Data%22+OR+%22Software%22)&tbs=qdr:w",
+        ),
+        (
+            "Wellfound (AngelList): India Tech Interns",
+            "Early-stage funded Indian startups often post on Wellfound before LinkedIn.",
+            "https://wellfound.com/role/l/software-engineer-intern/india",
+        ),
+        (
+            "Cuvette Tech: Guaranteed Tech Internships (India)",
+            "Dedicated Indian fresher/intern platform for Python, Data & Web roles.",
+            "https://cuvette.tech/app/student/jobs/internships",
+        ),
+        (
+            "AICTE National Internship Portal",
+            "Verified corporate & government technical internships for B.E. students.",
+            "https://internship.aicte-india.org/",
+        ),
+    ]
+
+    for r_idx, (tactic, why, url) in enumerate(tactics, start=2):
+        c1 = ws.cell(row=r_idx, column=1, value=tactic)
+        c2 = ws.cell(row=r_idx, column=2, value=why)
+        c3 = ws.cell(row=r_idx, column=3, value=url)
+        for c in (c1, c2, c3):
+            c.border = BORDER
+            c.font = BODY_FONT
+            c.alignment = Alignment(vertical="center", wrap_text=True)
+        c1.font = Font(color="0F172A", bold=True, size=9.5, name="Calibri")
+        c3.hyperlink = url
+        c3.font = LINK_FONT
+        ws.row_dimensions[r_idx].height = 28
 
     ws.freeze_panes = "A2"
 
@@ -281,7 +371,7 @@ def _write_email_markdown(
         f"- **New openings in this run:** {len(new_rows)}",
         f"- **New listings with a public HR/contact email:** {email_count}",
         f"- **Total tracked openings (all runs):** {stats.get('total', 0)}",
-        f"- **Attached Excel file:** `{excel_path.name}` (tabs: Summary, New Openings, All Tracked)",
+        f"- **Attached Excel file:** `{excel_path.name}` (tabs: Summary, New Openings, All Tracked, LinkedIn Hashtags, Naukri 24h Links, Tactics & X-Ray)",
         "",
     ]
 
@@ -358,6 +448,9 @@ def export_excel(only_latest_run: bool = False) -> dict[str, Any]:
 
     ws_naukri = wb.create_sheet("Naukri 24h Links")
     _populate_naukri_sheet(ws_naukri)
+
+    ws_tactics = wb.create_sheet("Tactics & X-Ray")
+    _populate_tactics_sheet(ws_tactics)
 
     excel_path = REPORTS_DIR / f"maharashtra_fresher_jobs_{stamp}.xlsx"
     wb.save(str(excel_path))

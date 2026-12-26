@@ -53,25 +53,28 @@
     "Tier 1 - AI/ML & Data": [
       "ai", "ml", "machine learning", "data science", "data scientist",
       "data analyst", "data analytics", "python", "nlp", "genai", "gen ai",
-      "llm", "agentic", "multi-agent", "artificial intelligence", "deep learning",
-      "computer vision", "ai engineer", "business analyst"
+      "generative ai", "llm", "rag", "langchain", "agentic", "multi-agent",
+      "artificial intelligence", "deep learning", "computer vision", "ai engineer",
+      "ai/ml", "prompt engineer", "business analyst"
     ],
     "Tier 2 - Salesforce Agentforce": [
       "agentforce", "salesforce", "salesforce ai", "apex", "lwc"
     ],
     "Tier 3 - Web & Software": [
       "react", "next.js", "nextjs", "typescript", "frontend", "front-end",
-      "full stack", "full-stack", "fullstack", "web developer", "software engineer",
-      "software developer", "sde intern", "graduate engineer trainee", "get ",
-      "chrome extension"
+      "backend", "full stack", "full-stack", "fullstack", "web developer",
+      "software engineer", "software developer", "software intern", "sde",
+      "sde intern", "graduate engineer trainee", "get ", "chrome extension"
     ]
   },
   "skill_keywords": [
     "python", "sql", "pandas", "numpy", "scikit-learn", "sklearn", "nltk",
-    "matplotlib", "seaborn", "machine learning", "data science", "data analytics",
-    "llm", "multi-agent", "agentic", "agentforce", "salesforce",
-    "react", "vite", "next.js", "nextjs", "typescript", "tailwind",
-    "framer motion", "chrome extension", "git", "github", "vercel", "iot"
+    "pytorch", "tensorflow", "fastapi", "flask", "matplotlib", "seaborn",
+    "machine learning", "data science", "data analytics", "generative ai",
+    "llm", "rag", "langchain", "multi-agent", "agentic", "agentforce",
+    "salesforce", "react", "vite", "next.js", "nextjs", "typescript",
+    "tailwind", "framer motion", "chrome extension", "git", "github",
+    "vercel", "iot"
   ],
   "sources": [
     "LinkedIn Jobs",
@@ -80,6 +83,7 @@
     "Unstop",
     "Remotive",
     "Jobicy",
+    "Himalayas",
     "Freshersworld"
   ],
   "search_urls": [
@@ -93,6 +97,30 @@
     "https://unstop.com/internships?oppstatus=open"
   ],
   "linkedin_hashtags": [
+    "#intern",
+    "#internship",
+    "#internships",
+    "#summerinternship",
+    "#winterinternship",
+    "#paidinternship",
+    "#remoteintern",
+    "#remoteinternship",
+    "#wfh",
+    "#batch2027",
+    "#2027batch",
+    "#2027graduates",
+    "#fresher",
+    "#freshers",
+    "#freshersjobs",
+    "#freshershiring",
+    "#hiringinterns",
+    "#hiringintern",
+    "#hiringfreshers",
+    "#offcampus",
+    "#graduateengineertrainee",
+    "#techintern",
+    "#softwareintern",
+    "#sdeintern",
     "#aiintern",
     "#mlintern",
     "#machinelearningintern",
@@ -101,18 +129,26 @@
     "#dataanalystintern",
     "#pythonintern",
     "#genaiintern",
+    "#llmintern",
     "#agenticai",
     "#agentforce",
     "#salesforceintern",
+    "#salesforcejobs",
     "#reactintern",
     "#nextjs",
     "#fullstackintern",
-    "#hiringinterns",
-    "#freshershiring",
+    "#webdevintern",
+    "#frontendintern",
+    "#backendintern",
+    "#pythondeveloper",
+    "#startuphiring",
     "#punejobs",
     "#mumbaijobs",
     "#nashikjobs",
-    "#remoteinternship"
+    "#bengalurujobs",
+    "#bangalorejobs",
+    "#hyderabadjobs",
+    "#indiajobs"
   ],
   "custom_company_urls": []
 }

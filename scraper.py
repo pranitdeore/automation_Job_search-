@@ -20,28 +20,44 @@ HEADERS = {
 }
 
 # All-India queries (last 24 hours enforced via f_TPR=r86400 + date verification)
+# Tuple: (keyword, location, filter_param)
 LINKEDIN_QUERIES = [
-    ("AI ML Intern", "India"),
-    ("Machine Learning Intern", "India"),
-    ("Data Science Intern", "India"),
-    ("Data Analyst Intern", "India"),
-    ("Data Analyst Fresher", "India"),
-    ("Python Developer Intern", "India"),
-    ("GenAI Intern", "India"),
-    ("LLM Intern", "India"),
-    ("Salesforce Agentforce", "India"),
-    ("Salesforce Intern", "India"),
-    ("React Intern", "India"),
-    ("Next.js Intern", "India"),
-    ("Full Stack Intern", "India"),
+    ("AI ML Intern", "India", "f_E=1%2C2"),
+    ("Generative AI Intern", "India", "f_JT=I"),
+    ("AI Intern", "India", "f_JT=I"),
+    ("Machine Learning Intern", "India", "f_E=1%2C2"),
+    ("Data Science Intern", "India", "f_E=1%2C2"),
+    ("Data Science Fresher", "India", "f_E=1%2C2"),
+    ("Data Analyst Intern", "India", "f_E=1%2C2"),
+    ("Data Analyst Fresher", "India", "f_E=1%2C2"),
+    ("Python Developer Intern", "India", "f_JT=I"),
+    ("Software Engineer Intern", "India", "f_JT=I"),
+    ("Software Intern", "India", "f_JT=I"),
+    ("Software Developer Fresher", "India", "f_E=1%2C2"),
+    ("Backend Intern", "India", "f_JT=I"),
+    ("Frontend Intern", "India", "f_JT=I"),
+    ("React Intern", "India", "f_JT=I"),
+    ("Next.js Intern", "India", "f_E=1%2C2"),
+    ("Full Stack Intern", "India", "f_JT=I"),
+    ("Salesforce Agentforce", "India", "f_E=1%2C2"),
+    ("Salesforce Intern", "India", "f_E=1%2C2"),
+    ("Graduate Engineer Trainee", "India", "f_E=1%2C2"),
+    ("Intern", "Pune", "f_JT=I"),
+    ("Intern", "Mumbai", "f_JT=I"),
+    ("Intern", "Bengaluru", "f_JT=I"),
 ]
 
 # All-India Internshala pages (filtered strictly to <=24h posted badges)
 INTERNSHALA_URLS = [
+    "https://internshala.com/internships/computer-science-internship/",
     "https://internshala.com/internships/data-science,machine-learning,python-django,artificial-intelligence-internship/",
+    "https://internshala.com/internships/software-development,backend-development-internship/",
+    "https://internshala.com/internships/analytics,business-analytics-internship/",
     "https://internshala.com/internships/work-from-home-data-science,machine-learning,artificial-intelligence,python-django-internships/",
+    "https://internshala.com/internships/work-from-home-web-development,full-stack-development,software-development-internships/",
     "https://internshala.com/internships/front-end-development,web-development,full-stack-development-internship/",
     "https://internshala.com/jobs/fresher-data-science,machine-learning,python-developer-jobs/",
+    "https://internshala.com/jobs/fresher-software-development,web-development,full-stack-development-jobs/",
 ]
 
 # All-India Unstop public API queries (filtered strictly to <=24h start_date/updated_at)
@@ -49,16 +65,28 @@ UNSTOP_QUERIES = [
     ("internships", "machine learning"),
     ("internships", "data science"),
     ("internships", "artificial intelligence"),
+    ("internships", "generative ai"),
+    ("internships", "data analytics"),
     ("internships", "python"),
+    ("internships", "software"),
+    ("internships", "web development"),
     ("internships", "react"),
     ("internships", "salesforce"),
     ("jobs", "data analyst"),
     ("jobs", "python"),
+    ("jobs", "software developer"),
 ]
 
 REMOTIVE_CATEGORIES = ["data", "software-dev"]
 
 JOBICY_TAGS = ["python", "data", "ai", "machine-learning", "react"]
+
+HIMALAYAS_TECH_KEYWORDS = (
+    "intern", "junior", "entry", "graduate", "trainee", "python",
+    "ai", "ml", "machine learning", "data", "analytics", "react",
+    "next", "frontend", "backend", "full stack", "fullstack",
+    "salesforce", "agentic", "llm", "software", "developer",
+)
 
 FRESHERSWORLD_URLS = [
     "https://www.freshersworld.com/jobs/jobsearch/python-jobs-for-freshers",
@@ -144,21 +172,26 @@ def _fetch_linkedin_detail(job_id: str) -> tuple[str, str]:
         return "Apply via portal", ""
 
 
-def scrape_linkedin(max_per_query: int = 10, fetch_details: bool = True) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def scrape_linkedin(max_per_query: int = 15, fetch_details: bool = True) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     status_info: dict[str, Any] = {"fetched": 0, "skipped_older_24h": 0, "blocked_queries": 0}
+    session = requests.Session()
 
-    for kw, loc in LINKEDIN_QUERIES:
+    for kw, loc, filt in LINKEDIN_QUERIES:
         # f_TPR=r86400 = strictly last 24 hours on LinkedIn Jobs
         url = (
             "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
-            f"?keywords={quote_plus(kw)}&location={quote_plus(loc)}&f_TPR=r86400&f_E=1%2C2"
+            f"?keywords={quote_plus(kw)}&location={quote_plus(loc)}&f_TPR=r86400&{filt}"
         )
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
+            r = session.get(url, headers=HEADERS, timeout=15)
+            if r.status_code == 429:
+                time.sleep(2.5)
+                r = session.get(url, headers=HEADERS, timeout=15)
             if r.status_code != 200:
                 status_info["blocked_queries"] += 1
+                time.sleep(0.8)
                 continue
             soup = BeautifulSoup(r.text, "html.parser")
             cards = soup.select("li")[:max_per_query]
@@ -194,7 +227,7 @@ def scrape_linkedin(max_per_query: int = 10, fetch_details: bool = True) -> tupl
 
                 pub_email = "Apply via portal"
                 snippet = ""
-                if fetch_details and len(jobs) < 55:
+                if fetch_details and len(jobs) < 70:
                     pub_email, snippet = _fetch_linkedin_detail(job_id)
                     time.sleep(0.28)
 
@@ -203,7 +236,7 @@ def scrape_linkedin(max_per_query: int = 10, fetch_details: bool = True) -> tupl
                     "role_title": role_title,
                     "company": company,
                     "source": "LinkedIn Jobs",
-                    "job_type": _infer_job_type(role_title, "Job"),
+                    "job_type": _infer_job_type(role_title, "Internship" if "f_JT=I" in filt else "Job"),
                     "location": location,
                     "mode": mode,
                     "eligibility": "Entry-level / Intern (<=24h)",
@@ -212,17 +245,17 @@ def scrape_linkedin(max_per_query: int = 10, fetch_details: bool = True) -> tupl
                     "deadline": "",
                     "public_email": pub_email,
                     "apply_link": canonical,
-                    "notes": snippet[:180] if snippet else f"LinkedIn 24h query: {kw}",
+                    "notes": snippet[:180] if snippet else f"LinkedIn 24h query: {kw} ({loc})",
                 })
         except Exception:
             status_info["blocked_queries"] += 1
-        time.sleep(0.25)
+        time.sleep(0.75)
 
     status_info["fetched"] = len(jobs)
     return jobs, status_info
 
 
-def scrape_internshala(max_per_url: int = 25) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def scrape_internshala(max_per_url: int = 45) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
     status_info: dict[str, Any] = {"fetched": 0, "skipped_older_24h": 0, "blocked_urls": 0}
@@ -294,7 +327,7 @@ def scrape_internshala(max_per_url: int = 25) -> tuple[list[dict[str, Any]], dic
     return jobs, status_info
 
 
-def scrape_unstop(max_per_query: int = 15) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def scrape_unstop(max_per_query: int = 20) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
     status_info: dict[str, Any] = {"fetched": 0, "skipped_older_24h": 0, "blocked_queries": 0}
@@ -479,6 +512,72 @@ def scrape_jobicy() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return jobs, info
 
 
+def scrape_himalayas() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    jobs: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    info = {"fetched": 0, "skipped_older_24h": 0, "blocked": 0}
+    now_ts = _now_utc().timestamp()
+
+    try:
+        r = requests.get("https://himalayas.app/jobs/api?limit=50", headers=HEADERS, timeout=15)
+        if r.status_code != 200:
+            info["blocked"] += 1
+            return jobs, info
+        for item in r.json().get("jobs", []):
+            pub_raw = item.get("pubDate")
+            try:
+                pub_ts = float(pub_raw)
+                if (now_ts - pub_ts) / 3600.0 > 24.5:
+                    info["skipped_older_24h"] += 1
+                    continue
+                pub_str = datetime.fromtimestamp(pub_ts, tz=IST).strftime("%Y-%m-%d")
+            except Exception:
+                info["skipped_older_24h"] += 1
+                continue
+
+            locs = item.get("locationRestrictions") or []
+            loc_str = ", ".join(str(x) for x in locs if x)
+            if loc_str and not any(ok in loc_str.lower() for ok in ("india", "worldwide", "anywhere", "apac", "asia", "global")):
+                continue
+
+            title = str(item.get("title") or "").strip()
+            if not any(k in title.lower() for k in HIMALAYAS_TECH_KEYWORDS):
+                continue
+
+            link = str(item.get("applicationLink") or item.get("guid") or "").strip()
+            if not link or link in seen_urls:
+                continue
+            seen_urls.add(link)
+
+            desc = BeautifulSoup(str(item.get("description") or ""), "html.parser").get_text(" ", strip=True)
+            emails = extract_public_emails(desc)
+            sen_list = item.get("seniority") or []
+            sen = ", ".join(str(s) for s in sen_list if s) or "Check listing"
+            min_s, max_s, curr = item.get("minSalary"), item.get("maxSalary"), item.get("currency") or ""
+            sal = f"{curr} {min_s or ''}-{max_s or ''}".strip() if (min_s or max_s) else ""
+
+            jobs.append({
+                "role_title": title,
+                "company": str(item.get("companyName") or "").strip(),
+                "source": "Himalayas",
+                "job_type": _infer_job_type(title, str(item.get("employmentType") or "Job")),
+                "location": f"Remote ({loc_str or 'Worldwide'})",
+                "mode": "Remote",
+                "eligibility": f"{sen} (<=24h)",
+                "stipend_ctc": sal,
+                "posted_date": pub_str,
+                "deadline": "",
+                "public_email": ", ".join(emails[:2]) if emails else "Apply via portal",
+                "apply_link": link,
+                "notes": "Himalayas <=24h remote feed",
+            })
+    except Exception:
+        info["blocked"] += 1
+
+    info["fetched"] = len(jobs)
+    return jobs, info
+
+
 def scrape_freshersworld() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     jobs: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
@@ -570,16 +669,17 @@ def scrape_custom_companies() -> tuple[list[dict[str, Any]], dict[str, Any]]:
 
 
 def run_all_scrapers(fetch_linkedin_details: bool = True) -> dict[str, Any]:
-    """All-India, strictly <=24h scrape across LinkedIn Jobs, Internshala, Unstop, Remotive, Jobicy, Freshersworld, and custom URLs."""
+    """All-India, strictly <=24h scrape across LinkedIn Jobs, Internshala, Unstop, Remotive, Jobicy, Himalayas, Freshersworld, and custom URLs."""
     li_jobs, li_info = scrape_linkedin(fetch_details=fetch_linkedin_details)
     is_jobs, is_info = scrape_internshala()
     un_jobs, un_info = scrape_unstop()
     rm_jobs, rm_info = scrape_remotive()
     jb_jobs, jb_info = scrape_jobicy()
+    hm_jobs, hm_info = scrape_himalayas()
     fw_jobs, fw_info = scrape_freshersworld()
     co_jobs, co_info = scrape_custom_companies()
 
-    combined = li_jobs + is_jobs + un_jobs + rm_jobs + jb_jobs + fw_jobs + co_jobs
+    combined = li_jobs + is_jobs + un_jobs + rm_jobs + jb_jobs + hm_jobs + fw_jobs + co_jobs
     upsert_res = upsert_jobs(combined, source_note="all-india-24h-multiplatform")
     return {
         "scope": "All India (<=24h)",
@@ -589,6 +689,7 @@ def run_all_scrapers(fetch_linkedin_details: bool = True) -> dict[str, Any]:
             "Unstop": un_info,
             "Remotive": rm_info,
             "Jobicy": jb_info,
+            "Himalayas": hm_info,
             "Freshersworld": fw_info,
             "Company Career Page": co_info,
         },
